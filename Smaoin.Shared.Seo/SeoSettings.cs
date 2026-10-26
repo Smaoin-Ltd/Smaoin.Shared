@@ -18,6 +18,15 @@ public sealed class SeoSettings
     public string? CdnBaseUrl { get; set; }
 
     /// <summary>
+    /// Query-string keys that, when present with a non-blank value on the current request, cause
+    /// <see cref="ISeoMetaBuilder.Build"/> to mark the page <c>noindex</c> — filter / pagination
+    /// parameters (e.g. <c>type</c>, <c>category</c>, <c>page</c>) that produce near-duplicate URLs
+    /// search engines should not index. Matched case-insensitively. <b>Empty or null = off</b>, so a
+    /// site that does not configure it keeps every page indexable (no behaviour change on adoption).
+    /// </summary>
+    public string[]? NoIndexQueryParams { get; set; }
+
+    /// <summary>
     /// schema.org <c>applicationCategory</c> used for <c>WebApplication</c> (SoftwareApplication)
     /// JSON-LD, e.g. "SecurityApplication". Omitted from the output when null/empty.
     /// </summary>

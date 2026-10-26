@@ -47,9 +47,12 @@ public sealed class TurnstileVerificationService : ICaptchaVerificationService
 
             result = await response.Content.ReadFromJsonAsync<TurnstileResponse>(cancellationToken: cancellationToken);
         }
-        catch (Exception ex)
+        // ERR-005: the caller cancelling (the visitor closed the tab) is not a failed verification - let it go up rather
+        // than log it as an Error and answer "not human". The test is IsCancellationOf's (Smaoin.Shared.Configuration),
+        // written out because this public package cannot depend on that private one: an OperationCanceledException
+        // whose token did NOT fire - the HTTP timeout (SEC-26) - is still an ordinary failure, and fails closed.
+        catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
         {
-            // Includes TaskCanceledException from the HTTP timeout (SEC-26) — fail closed.
             _logger.LogError(ex, "Turnstile verification failed");
             return false;
         }

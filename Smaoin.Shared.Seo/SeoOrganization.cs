@@ -17,6 +17,15 @@ public sealed class SeoOrganization
     /// <summary>One-line business description used as the JSON-LD <c>description</c>.</summary>
     public string? Description { get; set; }
 
+    /// <summary>Public contact phone in international format, e.g. "+447759035239". Emitted as <c>telephone</c>.</summary>
+    public string? Telephone { get; set; }
+
+    /// <summary>Public contact email, e.g. "info@example.co.uk". Emitted as <c>email</c>.</summary>
+    public string? Email { get; set; }
+
+    /// <summary>VAT registration number, e.g. "GB817460625". Emitted as <c>vatID</c>.</summary>
+    public string? VatId { get; set; }
+
     /// <summary>CDN-relative logo path (prefixed with <see cref="SeoSettings.CdnBaseUrl"/>), e.g. "/assets/images/logo.png".</summary>
     public string? LogoPath { get; set; }
 

@@ -12,6 +12,15 @@ public sealed class SeoMetaData
     public string? CanonicalUrl { get; set; }
     public string? OgImageUrl { get; set; }
     public bool NoIndex { get; set; }
+
+    /// <summary>
+    /// On a <see cref="NoIndex"/> page in production, tell crawlers not to follow its links either
+    /// (<c>noindex,nofollow</c>) rather than the default <c>noindex,follow</c> - a page whose links lead only to more of
+    /// the same private area, say. It changes nothing on an indexed page; outside production every page is
+    /// <c>noindex,nofollow</c> already.
+    /// </summary>
+    public bool NoFollow { get; set; }
+
     public string? OgType { get; set; } = "website";
 
     // og:title — explicit value if set, otherwise the page Title.

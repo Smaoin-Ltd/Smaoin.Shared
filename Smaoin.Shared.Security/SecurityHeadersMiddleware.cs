@@ -30,7 +30,7 @@ public sealed class SecurityHeadersMiddleware
         if (_options.UseReferrerPolicy)
             headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
 
-        if (_options.ContentSecurityPolicy is not null)
+        if (_options.ContentSecurityPolicy is not null && !IsCspExcluded(context.Request.Path))
         {
             var nonce = context.RequestServices.GetRequiredService<INonceService>().Nonce;
             var csp = _options.UseNonce
@@ -45,6 +45,23 @@ public sealed class SecurityHeadersMiddleware
         if (_options.UseCrossOriginOpenerPolicy)
             headers["Cross-Origin-Opener-Policy"] = _options.CrossOriginOpenerPolicy;
 
+        if (_options.UseCrossOriginResourcePolicy)
+            headers["Cross-Origin-Resource-Policy"] = _options.CrossOriginResourcePolicy;
+
+        // Off by default — see SecurityHeadersOptions for why enabling require-corp would
+        // break Stripe and Turnstile on the estate sites.
+        if (_options.UseCrossOriginEmbedderPolicy)
+            headers["Cross-Origin-Embedder-Policy"] = _options.CrossOriginEmbedderPolicy;
+
         await _next(context);
+    }
+
+    private bool IsCspExcluded(PathString path)
+    {
+        var prefixes = _options.CspExcludePathPrefixes;
+        for (var i = 0; i < prefixes.Length; i++)
+            if (path.StartsWithSegments(prefixes[i], StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
     }
 }

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Public NuGet metadata (GitHub URL, MIT licence, README). Active only when packed
+       with -p:PublicRelease=true; private-feed builds are unaffected. -->
+  <Import Project="../build/Public.props" Condition="'$(PublicRelease)' == 'true'" />
+
+  <PropertyGroup>
+    <Description>Image resizing with auto-orient, EXIF strip, and JPEG + WebP output for ASP.NET Core.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- SkiaSharp, not ImageSharp: ImageSharp's fix for its 2026-10 advisories (4.1.2) needs a paid licence key.
+         NoDependencies = the Linux native build that needs no fontconfig, so it runs in the slim containers. -->
+    <PackageReference Include="SkiaSharp" Version="4.153.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.153.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.5" />
+  </ItemGroup>
+</Project>

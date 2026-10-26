@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Public NuGet metadata (GitHub URL, MIT licence). Active only when packed with
+       -p:PublicRelease=true; private-feed builds are unaffected. This package keeps its
+       OWN README (the Google non-commercial-terms caution), so it sets metadata inline
+       rather than importing build/Public.props (which would pack the shared README and collide). -->
+  <PropertyGroup Condition="'$(PublicRelease)' == 'true'">
+    <RepositoryUrl>https://github.com/Smaoin-Ltd/Smaoin.Shared</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Smaoin-Ltd/Smaoin.Shared</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Description>Google Safe Browsing API client for ASP.NET Core.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Carries the caution about Google's non-commercial terms to whoever installs the package. -->
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.5" />
+  </ItemGroup>
+</Project>

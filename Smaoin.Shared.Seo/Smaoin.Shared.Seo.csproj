@@ -8,9 +8,9 @@
     <Description>SEO meta tags, JSON-LD structured data, and XML sitemap generation for ASP.NET Core.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.2.0" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.5" />
-    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.5" />
-    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.5" />
+    <!-- The shared framework supplies DI, Options (Configuration + DataAnnotations) and the HTTP
+         abstractions + AddHttpContextAccessor the meta builder needs. Replaces the legacy
+         Http.Abstractions 2.2.0 + individual Extensions package pins; matches Cdn / Security. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 </Project>

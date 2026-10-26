@@ -101,50 +101,79 @@ public sealed class SeoJsonLd(IOptions<SeoSettings> settings, IJsonLdSerializer 
 
         var profile = ResolveBusinessProfile();
 
-        // Dictionary keys are preserved verbatim in JSON — required for @context / @type.
+        // Dictionary keys serialize in insertion order (pinned by the byte-parity golden test), so keys
+        // are added in this exact order. Optional nodes are included ONLY when their data is present, so
+        // a minimally-configured site (no founder/address/hours/logo) emits a clean node instead of
+        // empty sub-fields that fail schema validation. A fully-configured site (all fields set) is
+        // byte-identical to before, since nothing is skipped.
         var schema = new Dictionary<string, object>
         {
-            ["@context"]    = "https://schema.org",
-            ["@type"]       = org.Type,
-            ["@id"]         = OrgId(org),
-            ["name"]        = profile.Name,
-            ["url"]         = profile.Url,
-            ["description"] = org.Description ?? string.Empty,
-            ["logo"]        = new Dictionary<string, object>
-            {
-                ["@type"] = "ImageObject",
-                ["url"]   = profile.LogoUrl,
-            },
-            ["image"]       = profile.LogoUrl,
-            ["address"]     = new Dictionary<string, object>
+            ["@context"] = "https://schema.org",
+            ["@type"]    = org.Type,
+            ["@id"]      = OrgId(org),
+            ["name"]     = profile.Name,
+            ["url"]      = profile.Url,
+        };
+
+        if (!string.IsNullOrWhiteSpace(org.Description))
+            schema["description"] = org.Description;
+
+        if (!string.IsNullOrWhiteSpace(org.Telephone))
+            schema["telephone"] = org.Telephone;
+
+        if (!string.IsNullOrWhiteSpace(org.Email))
+            schema["email"] = org.Email;
+
+        if (!string.IsNullOrWhiteSpace(org.VatId))
+            schema["vatID"] = org.VatId;
+
+        if (!string.IsNullOrWhiteSpace(org.LogoPath))
+        {
+            schema["logo"]  = new Dictionary<string, object> { ["@type"] = "ImageObject", ["url"] = profile.LogoUrl };
+            schema["image"] = profile.LogoUrl;
+        }
+
+        if (org.Address is not null)
+            schema["address"] = new Dictionary<string, object>
             {
                 ["@type"]           = "PostalAddress",
                 ["addressLocality"] = profile.AddressLocality,
                 ["addressRegion"]   = profile.AddressRegion,
                 ["postalCode"]      = profile.PostalCode,
                 ["addressCountry"]  = profile.AddressCountry,
-            },
-            ["areaServed"]  = org.AreaServed
+            };
+
+        if (org.AreaServed.Count > 0)
+            schema["areaServed"] = org.AreaServed
                 .Select(a => new Dictionary<string, object> { ["@type"] = a.Type, ["name"] = a.Name })
-                .ToArray<object>(),
-            ["founder"]     = new Dictionary<string, object>
+                .ToArray<object>();
+
+        if (org.Founder is not null)
+            schema["founder"] = new Dictionary<string, object>
             {
                 ["@type"] = "Person",
                 ["@id"]   = PersonId(org),
-                ["name"]  = org.Founder?.Name ?? string.Empty,
-                ["url"]   = _baseUrl + org.Founder?.ProfilePath,
-            },
-            ["sameAs"]      = org.SameAs.ToArray(),
-            ["hasMap"]      = org.MapUrl ?? string.Empty,
-            ["priceRange"]  = org.PriceRange ?? string.Empty,
-            ["openingHoursSpecification"] = new Dictionary<string, object>
+                ["name"]  = org.Founder.Name,
+                ["url"]   = _baseUrl + org.Founder.ProfilePath,
+            };
+
+        if (org.SameAs.Count > 0)
+            schema["sameAs"] = org.SameAs.ToArray();
+
+        if (!string.IsNullOrWhiteSpace(org.MapUrl))
+            schema["hasMap"] = org.MapUrl;
+
+        if (!string.IsNullOrWhiteSpace(org.PriceRange))
+            schema["priceRange"] = org.PriceRange;
+
+        if (org.OpeningHours is not null)
+            schema["openingHoursSpecification"] = new Dictionary<string, object>
             {
                 ["@type"]     = "OpeningHoursSpecification",
-                ["dayOfWeek"] = org.OpeningHours?.DayOfWeek.ToArray() ?? [],
-                ["opens"]     = org.OpeningHours?.Opens ?? string.Empty,
-                ["closes"]    = org.OpeningHours?.Closes ?? string.Empty,
-            },
-        };
+                ["dayOfWeek"] = org.OpeningHours.DayOfWeek.ToArray(),
+                ["opens"]     = org.OpeningHours.Opens ?? string.Empty,
+                ["closes"]    = org.OpeningHours.Closes ?? string.Empty,
+            };
 
         return serializer.Serialize(schema);
     }
@@ -199,6 +228,15 @@ public sealed class SeoJsonLd(IOptions<SeoSettings> settings, IJsonLdSerializer 
         var org = _settings.Organization;
         if (org is null) return string.Empty;
 
+        // Prefer an explicit postal country (preserves the established output); fall back to the
+        // configured areaServed list when no country is set, so a site that locates itself by region
+        // rather than a registered address still emits a meaningful areaServed instead of an empty one.
+        object areaServed = !string.IsNullOrWhiteSpace(org.Address?.AddressCountry)
+            ? new Dictionary<string, object> { ["@type"] = "Country", ["name"] = org.Address!.AddressCountry! }
+            : org.AreaServed
+                .Select(a => new Dictionary<string, object> { ["@type"] = a.Type, ["name"] = a.Name })
+                .ToArray<object>();
+
         var schema = new Dictionary<string, object>
         {
             ["@context"]    = "https://schema.org",
@@ -212,11 +250,7 @@ public sealed class SeoJsonLd(IOptions<SeoSettings> settings, IJsonLdSerializer 
                 ["name"]  = org.Name,
                 ["url"]   = _baseUrl,
             },
-            ["areaServed"]  = new Dictionary<string, object>
-            {
-                ["@type"] = "Country",
-                ["name"]  = org.Address?.AddressCountry ?? string.Empty,
-            },
+            ["areaServed"]  = areaServed,
         };
         return serializer.Serialize(schema);
     }

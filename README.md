@@ -15,6 +15,9 @@ Every package exposes a single `AddSmaoin*()` (or `UseSmaoin*()`) extension that
 | **Smaoin.Shared.Captcha** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.Captcha.svg)](https://www.nuget.org/packages/Smaoin.Shared.Captcha) | Cloudflare Turnstile verification with hostname/action binding, a hard HTTP timeout, and fail-closed behaviour |
 | **Smaoin.Shared.Seo** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.Seo.svg)](https://www.nuget.org/packages/Smaoin.Shared.Seo) | SEO meta tags, JSON-LD structured data (Organization / Breadcrumb), and XML sitemap generation |
 | **Smaoin.Shared.Cdn** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.Cdn.svg)](https://www.nuget.org/packages/Smaoin.Shared.Cdn) | Fully-qualified, content-hash cache-busted CDN asset URLs |
+| **Smaoin.Shared.Imaging** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.Imaging.svg)](https://www.nuget.org/packages/Smaoin.Shared.Imaging) | Multi-width image resizing (auto-orient, EXIF strip) to JPEG + WebP via SkiaSharp |
+| **Smaoin.Shared.QrCode** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.QrCode.svg)](https://www.nuget.org/packages/Smaoin.Shared.QrCode) | SVG QR code generation |
+| **Smaoin.Shared.SafeBrowsing** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.SafeBrowsing.svg)](https://www.nuget.org/packages/Smaoin.Shared.SafeBrowsing) | Google Safe Browsing v4 URL lookups behind a simple `IsUrlSafeAsync` |
 
 ## Install
 
