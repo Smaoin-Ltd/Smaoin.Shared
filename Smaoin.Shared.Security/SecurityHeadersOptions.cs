@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Smaoin.Shared.Security;
 
 public sealed class SecurityHeadersOptions
@@ -49,15 +51,35 @@ public sealed class SecurityHeadersOptions
     public bool UseCrossOriginResourcePolicy { get; set; } = true;
     public string CrossOriginResourcePolicy { get; set; } = "same-origin";
 
-    // Cross-Origin-Embedder-Policy — OFF BY DEFAULT, deliberately.
-    //
-    // "require-corp" demands that EVERY cross-origin subresource sends CORP or CORS.
-    // The estate sites embed Stripe (js.stripe.com, checkout.stripe.com), Cloudflare
-    // Turnstile (challenges.cloudflare.com), cdnjs, jsdelivr and Google Fonts. Several of
-    // those do not send CORP, so switching this on would break payments and the captcha —
-    // i.e. checkout and every contact form — to silence a LOW-severity scanner finding.
-    // That is a bad trade, so it is opt-in per site AFTER verifying each third party.
-    // "credentialless" is the gentler option if you do want isolation.
+    /// <summary>
+    /// Sends <c>Cross-Origin-Embedder-Policy</c>. <b>Off by default, and a site turns it on</b> (SEC-020) after checking
+    /// that nothing on the pages it covers embeds a cross-origin iframe that does not opt in.
+    /// <para>
+    /// Measured in Chrome on 2026-12-04, with the estate's real third parties: Turnstile (its iframe sends COEP
+    /// <c>require-corp</c> and CORP <c>cross-origin</c>), the site CDN workers (CORP <c>cross-origin</c> and CORS), the
+    /// Cloudflare Web Analytics beacon and OpenStreetMap tiles all keep working under <c>credentialless</c>. Stripe
+    /// Elements does not: its iframes on js.stripe.com send neither header, so under any COEP the card field never
+    /// appears. That is why it is opt-in - this package floats on <c>1.*</c>, and a default that silently took away a
+    /// site's checkout is a far worse failure than the Low scanner finding (ZAP 90004) that a missing header earns. A
+    /// page that mounts Stripe Elements goes in <see cref="CoepExcludePathPrefixes"/>.
+    /// </para>
+    /// </summary>
     public bool UseCrossOriginEmbedderPolicy { get; set; } = false;
-    public string CrossOriginEmbedderPolicy { get; set; } = "require-corp";
+
+    /// <summary>
+    /// The policy sent when <see cref="UseCrossOriginEmbedderPolicy"/> is on. <c>credentialless</c> (the default) loads a
+    /// cross-origin subresource without cookies instead of demanding it opts in. <c>require-corp</c> also blocks
+    /// js.stripe.com's own script, which sends no CORP header, and buys these sites nothing <c>credentialless</c> does not:
+    /// ZAP 90004 passes both. Safari ignores <c>credentialless</c> (an unknown value is <c>unsafe-none</c>), so it breaks
+    /// nothing there. Any other value fails at start-up - a browser reads a misspelling as no policy at all.
+    /// </summary>
+    [AllowedValues("credentialless", "require-corp", "unsafe-none")]
+    public string CrossOriginEmbedderPolicy { get; set; } = "credentialless";
+
+    /// <summary>
+    /// Request path prefixes that get no <c>Cross-Origin-Embedder-Policy</c> (case-insensitive, whole segments, e.g.
+    /// <c>/Checkout</c>): the pages that embed an iframe which sends no COEP and CORP of its own - Stripe Elements above
+    /// all, or a third-party embed. Every other header still applies there. Empty (default) = every response.
+    /// </summary>
+    public string[] CoepExcludePathPrefixes { get; set; } = System.Array.Empty<string>();
 }
