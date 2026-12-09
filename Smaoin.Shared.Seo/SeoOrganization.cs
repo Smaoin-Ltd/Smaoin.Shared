@@ -84,7 +84,7 @@ public sealed class SeoOpeningHours
 /// <summary>The founder / principal profile used for the Person node and Article authorship.</summary>
 public sealed class SeoFounder
 {
-    /// <summary>Full name, e.g. "Gordon Duthie".</summary>
+    /// <summary>Full name, e.g. "Jo Bloggs".</summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>Site-relative profile path (prefixed with <see cref="SeoSettings.SiteBaseUrl"/>), e.g. "/about".</summary>
@@ -102,6 +102,6 @@ public sealed class SeoFounder
     /// <summary>Verified personal profile URLs, emitted as the founder's <c>sameAs</c> array.</summary>
     public List<string> SameAs { get; set; } = [];
 
-    /// <summary>Fragment for the Person <c>@id</c> anchor: <c>{SiteBaseUrl}/#{Anchor}</c>, e.g. "gordon-duthie".</summary>
+    /// <summary>Fragment for the Person <c>@id</c> anchor: <c>{SiteBaseUrl}/#{Anchor}</c>, e.g. "jo-bloggs".</summary>
     public string Anchor { get; set; } = "person";
 }

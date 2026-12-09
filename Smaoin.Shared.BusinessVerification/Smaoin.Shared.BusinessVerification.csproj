@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Public NuGet metadata (GitHub URL, MIT licence, README). Active only when packed
+       with -p:PublicRelease=true; private-feed builds are unaffected. -->
+  <Import Project="../build/Public.props" Condition="'$(PublicRelease)' == 'true'" />
+  <PropertyGroup>
+    <Description>UK business identity verification (Companies House company lookup + HMRC VAT number check) for Smaoin sites.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Smaoin.Shared.BusinessVerification.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.5" />
+  </ItemGroup>
+</Project>

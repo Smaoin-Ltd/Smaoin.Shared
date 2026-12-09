@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Public NuGet metadata (GitHub URL, MIT licence, README). Active only when packed
+       with -p:PublicRelease=true; private-feed builds are unaffected. -->
+  <Import Project="../build/Public.props" Condition="'$(PublicRelease)' == 'true'" />
+  <PropertyGroup>
+    <Description>Passkey (WebAuthn) sign-in for Smaoin sites over ASP.NET Core Identity: user verification required, origins checked against a list, and a passkey sign-in counted as the multi-factor proof the admin policy asks for (SEC-003).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Smaoin.Shared.Security\Smaoin.Shared.Security.csproj" />
+  </ItemGroup>
+</Project>

@@ -18,6 +18,10 @@ Every package exposes a single `AddSmaoin*()` (or `UseSmaoin*()`) extension that
 | **Smaoin.Shared.Imaging** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.Imaging.svg)](https://www.nuget.org/packages/Smaoin.Shared.Imaging) | Multi-width image resizing (auto-orient, EXIF strip) to JPEG + WebP via SkiaSharp |
 | **Smaoin.Shared.QrCode** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.QrCode.svg)](https://www.nuget.org/packages/Smaoin.Shared.QrCode) | SVG QR code generation |
 | **Smaoin.Shared.SafeBrowsing** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.SafeBrowsing.svg)](https://www.nuget.org/packages/Smaoin.Shared.SafeBrowsing) | Google Safe Browsing v4 URL lookups behind a simple `IsUrlSafeAsync` |
+| **Smaoin.Shared.BusinessVerification** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.BusinessVerification.svg)](https://www.nuget.org/packages/Smaoin.Shared.BusinessVerification) | UK business identity checks: Companies House company lookup and HMRC VAT number validation |
+| **Smaoin.Shared.Encryption** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.Encryption.svg)](https://www.nuget.org/packages/Smaoin.Shared.Encryption) | AES-256 encryption service for application data, with key and options validation |
+| **Smaoin.Shared.Email** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.Email.svg)](https://www.nuget.org/packages/Smaoin.Shared.Email) | SMTP (MailKit) and Microsoft Graph email sending with Handlebars templates |
+| **Smaoin.Shared.Passkeys** | [![NuGet](https://img.shields.io/nuget/v/Smaoin.Shared.Passkeys.svg)](https://www.nuget.org/packages/Smaoin.Shared.Passkeys) | WebAuthn passkey sign-in over ASP.NET Core Identity: user verification required, origins checked, and a passkey sign-in counted as multi-factor proof |
 
 ## Install
 
