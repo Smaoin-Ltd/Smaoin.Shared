@@ -53,6 +53,14 @@ public sealed class SmtpEmailSender : IEmailSender
         if (message.ReplyTo is not null)
             mime.ReplyTo.Add(MailboxAddress.Parse(message.ReplyTo));
 
+        if (message.OneClickUnsubscribe is { } unsubscribe)
+        {
+            if (!unsubscribe.IsAbsoluteUri || unsubscribe.Scheme != Uri.UriSchemeHttps)
+                throw new ArgumentException("A one-click unsubscribe address must be an absolute https address (RFC 8058).", nameof(message));
+            mime.Headers.Add("List-Unsubscribe", $"<{unsubscribe.AbsoluteUri}>");
+            mime.Headers.Add("List-Unsubscribe-Post", "List-Unsubscribe=One-Click");
+        }
+
         var builder = new BodyBuilder { HtmlBody = message.HtmlBody };
         if (message.TextBody is not null)
             builder.TextBody = message.TextBody;
