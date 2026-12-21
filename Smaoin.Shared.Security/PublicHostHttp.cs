@@ -40,6 +40,12 @@ public static class PublicHostHttp
             UseCookies = false,
             ConnectCallback = async (context, cancellationToken) =>
             {
+                // Web ports only, on every hop (E-83). A redirect is a stranger's instruction too, and one to
+                // https://public-host:6379/ would otherwise turn the fetcher into a port scanner or a client for a
+                // service that is not a website. A caller checks the first URL with IsOrdinaryWebUrl; this holds
+                // every hop after it to the same rule.
+                if (context.DnsEndPoint.Port is not (80 or 443))
+                    throw new IOException($"Refusing to connect to port {context.DnsEndPoint.Port}: only 80 and 443 are web ports.");
                 var socket = await guard
                     .ConnectPublicAsync(context.DnsEndPoint.Host, context.DnsEndPoint.Port, cancellationToken)
                     .ConfigureAwait(false);

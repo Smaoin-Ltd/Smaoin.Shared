@@ -25,8 +25,20 @@ public static class PublicAddress
             return true;
 
         if (address.AddressFamily == AddressFamily.InterNetworkV6)
-            return address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast
-                || address.GetAddressBytes()[0] is >= 0xfc and <= 0xfd;    // fc00::/7 unique local
+        {
+            if (address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast || address.IsIPv6Teredo)
+                return true;    // Teredo (2001::/32) tunnels to an IPv4 address it hides: never one we will reach
+            var v6 = address.GetAddressBytes();
+            if (v6[0] is >= 0xfc and <= 0xfd) return true;                                     // fc00::/7 unique local
+            if (v6[0] == 0x20 && v6[1] == 0x01 && v6[2] == 0x0d && v6[3] == 0xb8) return true; // 2001:db8::/32 documentation
+
+            // Addresses that carry an IPv4 address inside them, which a NAT64 gateway, a 6to4 relay or an old stack
+            // turns back into that IPv4 address. Judge the IPv4 address they carry (E-83).
+            var embedded = EmbeddedIPv4(v6);
+            if (embedded is not null) return IsPrivate(embedded);
+            if (Prefix(v6, 0x00, 0x64, 0xff, 0x9b, 0x00, 0x01)) return true;                  // 64:ff9b:1::/48 local NAT64
+            return false;
+        }
 
         if (address.AddressFamily != AddressFamily.InterNetwork)
             return true;   // an address family we do not understand is not one we will connect to
@@ -44,6 +56,22 @@ public static class PublicAddress
             _ => false,
         };
     }
+
+    /// <summary>
+    /// The IPv4 address inside an IPv6 one that is only a wrapper for it: NAT64's well-known prefix 64:ff9b::/96, 6to4's
+    /// 2002::/16 (the IPv4 address in bytes 2-5), and the deprecated IPv4-compatible ::a.b.c.d (:: and ::1 excluded,
+    /// which are not wrappers). Null for any other address.
+    /// </summary>
+    private static IPAddress? EmbeddedIPv4(byte[] v6)
+    {
+        if (Prefix(v6, 0x00, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0)) return new IPAddress(v6.AsSpan(12, 4));
+        if (v6[0] == 0x20 && v6[1] == 0x02) return new IPAddress(v6.AsSpan(2, 4));
+        if (Prefix(v6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) && !(v6[12] == 0 && v6[13] == 0 && v6[14] == 0 && v6[15] <= 1))
+            return new IPAddress(v6.AsSpan(12, 4));
+        return null;
+    }
+
+    private static bool Prefix(byte[] bytes, params byte[] prefix) => bytes.AsSpan().StartsWith(prefix);
 
     /// <summary>An ordinary web address, before anything is looked up: http or https, on a port a website answers on.</summary>
     public static bool IsOrdinaryWebUrl(Uri url)
