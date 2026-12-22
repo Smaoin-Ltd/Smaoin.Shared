@@ -27,11 +27,8 @@ internal sealed class BusinessVerificationService : IBusinessVerificationService
         {
             record = await _companiesHouse.LookupAsync(companyNumber, cancellationToken);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex) // fail-open external boundary — an outage must never fail the caller
+        // Fail-open external boundary — an outage must never fail the caller; the caller cancelling is let through
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             _log.LogWarning(ex, "Companies House verification failed; returning Unavailable.");
             return new CompanyVerificationResult(VerificationOutcome.Unavailable);
@@ -56,11 +53,8 @@ internal sealed class BusinessVerificationService : IBusinessVerificationService
         {
             record = await _vat.LookupAsync(vatNumber, cancellationToken);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex) // fail-open external boundary
+        // Fail-open external boundary; the caller cancelling is let through
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             _log.LogWarning(ex, "VAT verification failed; returning Unavailable.");
             return new VatVerificationResult(VerificationOutcome.Unavailable);

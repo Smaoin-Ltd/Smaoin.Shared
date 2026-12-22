@@ -10,7 +10,8 @@ namespace Smaoin.Shared.Security;
 /// has to remember <c>nonce="@Nonce"</c>. It is the same <see cref="INonceService.Nonce"/> that
 /// <c>UseSmaoinSecurityHeaders</c> writes into the policy's <c>'nonce-{nonce}'</c> token, so the two always match.
 /// <para>
-/// A nonce a view sets itself is left alone, so hand-written ones keep working.
+/// A nonce a view sets itself is left alone, so hand-written ones keep working. A bare <c>nonce</c> or a blank one is
+/// not a nonce: it is filled in, as it would otherwise go out empty and the browser would block the tag (E-228).
 /// </para>
 /// <para>Register in <c>_ViewImports.cshtml</c>: <c>@addTagHelper *, Smaoin.Shared.Security</c></para>
 /// </summary>
@@ -27,7 +28,7 @@ public sealed class NonceTagHelper : TagHelper
 
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
-        if (output.Attributes.ContainsName("nonce"))
+        if (output.Attributes.TryGetAttribute("nonce", out var own) && !string.IsNullOrWhiteSpace(own.Value?.ToString()))
             return;   // the view set one itself
 
         var nonce = ViewContext.HttpContext.RequestServices.GetService<INonceService>()?.Nonce;
