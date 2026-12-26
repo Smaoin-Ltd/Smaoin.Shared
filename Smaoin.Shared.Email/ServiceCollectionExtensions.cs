@@ -36,14 +36,29 @@ public static class ServiceCollectionExtensions
     /// Registers the <see cref="MailGate"/> everywhere but Production, from the "MailGate" section. With nothing configured
     /// it allows nobody, so a site that forgets its list sends no mail rather than everyone's.
     /// </summary>
+    /// <param name="alsoAllowed">Addresses the site already keeps in its own settings or vault, such as the admin who signs in by emailed code. Blanks are ignored.</param>
     /// <returns><c>true</c> when the gate is on: put it in front of the site's sender only then.</returns>
-    public static bool AddSmaoinMailGate(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    public static bool AddSmaoinMailGate(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment, params string?[] alsoAllowed)
     {
         if (environment.IsProduction()) return false;
-        services.AddOptions<MailGateOptions>().Bind(configuration.GetSection(MailGateOptions.SectionName));
+        services.AddOptions<MailGateOptions>().Bind(configuration.GetSection(MailGateOptions.SectionName))
+            .Configure(o => o.AllowedRecipients.AddRange(alsoAllowed.OfType<string>()));
         services.AddSingleton<MailGate>();
         return true;
     }
+
+    /// <summary>
+    /// Everywhere but Production, puts the <see cref="MailGate"/> in front of the <see cref="IEmailSender"/> already
+    /// registered, so the site emails only <c>MailGate:AllowedRecipients</c> (E-237). Production keeps its plain sender.
+    /// Call it straight after the sender is registered and before <c>AddSmaoinE2eEmailCapture</c>, so the journeys' own
+    /// mail is captured before the gate sees it. A site with a sender of its own calls <see cref="AddSmaoinMailGate"/>.
+    /// </summary>
+    /// <param name="alsoAllowed">As for <see cref="AddSmaoinMailGate"/>.</param>
+    /// <exception cref="InvalidOperationException">No <see cref="IEmailSender"/> is registered yet.</exception>
+    public static IServiceCollection AddSmaoinGatedEmail(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment, params string?[] alsoAllowed) =>
+        services.AddSmaoinMailGate(configuration, environment, alsoAllowed)
+            ? services.DecorateService<IEmailSender>((sp, inner) => new GatedEmailSender(inner, sp.GetRequiredService<MailGate>()))
+            : services;
 
     public static IServiceCollection AddSmaoinEmailTemplates(
         this IServiceCollection services,
