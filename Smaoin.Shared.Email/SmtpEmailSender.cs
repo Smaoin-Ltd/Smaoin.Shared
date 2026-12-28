@@ -23,32 +23,32 @@ public sealed class SmtpEmailSender : IEmailSender
         // A clean single-recipient email delivers more reliably (some providers, e.g. Gmail, filter
         // multi-recipient notifications) and keeps recipients private from one another. The one SMTP
         // connection is reused for every recipient. A single-address caller sends exactly one message,
-        // unchanged from before.
+        // unchanged from before. OneMessageToAll asks for the opposite.
         using var client = CreateClient(_options);
         await client.ConnectAsync(_options.Host, _options.Port, EncryptionFor(_options), cancellationToken);
         await client.AuthenticateAsync(_options.Username, _options.Password, cancellationToken);
 
-        foreach (var recipient in SplitRecipients(message.To))
+        foreach (var together in RecipientsPerMessage(message))
         {
-            var mime = BuildMimeMessage(_options, message, recipient);
+            var mime = BuildMimeMessage(_options, message, together);
             await client.SendAsync(mime, cancellationToken);
             _logger.LogInformation("Email sent to {Recipient} with subject {Subject}",
-                EmailAddressMask.Mask(recipient), message.Subject);
+                string.Join(", ", together.Select(EmailAddressMask.Mask)), message.Subject);
         }
 
         await client.DisconnectAsync(quit: true, cancellationToken);
     }
 
     /// <summary>
-    /// Builds the MimeKit message for a single recipient <paramref name="to"/> (from, to, subject,
+    /// Builds the MimeKit message for <paramref name="to"/>, normally one recipient (from, to, subject,
     /// optional reply-to, HTML/text body and every attachment from
     /// <see cref="EmailMessage.AllAttachments"/>).
     /// </summary>
-    internal static MimeMessage BuildMimeMessage(EmailOptions options, EmailMessage message, string to)
+    internal static MimeMessage BuildMimeMessage(EmailOptions options, EmailMessage message, params string[] to)
     {
         var mime = new MimeMessage();
         mime.From.Add(new MailboxAddress(options.FromName, options.FromAddress));
-        mime.To.Add(MailboxAddress.Parse(to));
+        mime.To.AddRange(to.Select(MailboxAddress.Parse));
         mime.Subject = message.Subject;
 
         if (message.ReplyTo is not null)
@@ -69,6 +69,13 @@ public sealed class SmtpEmailSender : IEmailSender
             builder.Attachments.Add(a.Name, a.Bytes, ContentType.Parse(a.ContentType));
         mime.Body = builder.ToMessageBody();
         return mime;
+    }
+
+    /// <summary>Who each message goes to: one recipient each, or everybody on one (<see cref="EmailMessage.OneMessageToAll"/>).</summary>
+    internal static IEnumerable<string[]> RecipientsPerMessage(EmailMessage message)
+    {
+        var recipients = SplitRecipients(message.To);
+        return message.OneMessageToAll && recipients.Length > 0 ? [recipients] : recipients.Chunk(1);
     }
 
     /// <summary>

@@ -24,6 +24,12 @@ public sealed record EmailMessage(
     public Uri? OneClickUnsubscribe { get; init; }
 
     /// <summary>
+    /// For a <c>;</c> list of colleagues who should see who else was told: one message with everybody in To, instead of
+    /// the default, a message each with the others hidden. Never for customers. The Graph sender ignores it.
+    /// </summary>
+    public bool OneMessageToAll { get; init; }
+
+    /// <summary>
     /// Every attachment to send, in order: the <see cref="Attachments"/> list first, then the legacy
     /// single-attachment <see cref="AttachmentBytes"/>/<see cref="AttachmentName"/> trio (kept for
     /// back-compat) if populated. Senders enumerate this so callers can use either shape — or both.
