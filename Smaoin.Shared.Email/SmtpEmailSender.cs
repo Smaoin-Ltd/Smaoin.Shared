@@ -1,4 +1,5 @@
 using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
@@ -24,7 +25,7 @@ public sealed class SmtpEmailSender : IEmailSender
         // connection is reused for every recipient. A single-address caller sends exactly one message,
         // unchanged from before.
         using var client = CreateClient(_options);
-        await client.ConnectAsync(_options.Host, _options.Port, _options.UseSsl, cancellationToken);
+        await client.ConnectAsync(_options.Host, _options.Port, EncryptionFor(_options), cancellationToken);
         await client.AuthenticateAsync(_options.Username, _options.Password, cancellationToken);
 
         foreach (var recipient in SplitRecipients(message.To))
@@ -78,6 +79,13 @@ public sealed class SmtpEmailSender : IEmailSender
     /// </summary>
     internal static string[] SplitRecipients(string recipients) =>
         recipients.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    /// <summary>
+    /// The encryption <see cref="EmailOptions.UseSsl"/> asks for. MailKit's own true/false overload is not used: its
+    /// <see langword="false"/> means STARTTLS only if offered, and otherwise sends the password unencrypted.
+    /// </summary>
+    internal static SecureSocketOptions EncryptionFor(EmailOptions options) =>
+        options.UseSsl ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
 
     /// <summary>
     /// Creates the MailKit <see cref="SmtpClient"/>. When

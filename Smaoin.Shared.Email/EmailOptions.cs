@@ -8,6 +8,12 @@ public sealed class EmailOptions
 
     [Required] public string Host { get; set; } = string.Empty;
     public int Port { get; set; } = 587;
+
+    /// <summary>
+    /// How the connection is encrypted, never whether. <see langword="true"/> (the default): TLS from the first byte,
+    /// port 465. <see langword="false"/>: STARTTLS, port 587, and a server that doesn't offer it is refused, so the
+    /// password never crosses the network in the clear.
+    /// </summary>
     public bool UseSsl { get; set; } = true;
     [Required] public string Username { get; set; } = string.Empty;
     [Required] public string Password { get; set; } = string.Empty;
